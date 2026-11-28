@@ -365,6 +365,21 @@ void main() {
       },
     );
   });
+
+  group('Build version', () {
+    test('the updater reports the version the package is built as', () {
+      // Releases are published from pubspec.yaml's version. A stale updater
+      // constant makes a fresh install offer the build it is already running,
+      // so it would prompt for the same update forever.
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      final version = RegExp(
+        r'^version:\s*([^\s+]+)',
+        multiLine: true,
+      ).firstMatch(pubspec)?.group(1);
+      expect(version, isNotNull, reason: 'pubspec.yaml has no version field');
+      expect(AutoUpdateService.defaultCurrentVersion, version);
+    });
+  });
 }
 
 class _UpdaterProcess implements Process {

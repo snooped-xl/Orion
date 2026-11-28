@@ -889,10 +889,20 @@ class _PresetCard extends StatelessWidget {
                     height: 49,
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: preview.backgroundGradient == null
+                      color: preset.previewAsset != null
+                          ? Colors.black
+                          : preview.backgroundGradient == null
                           ? preview.background
                           : null,
-                      gradient: preview.backgroundGradient,
+                      gradient: preset.previewAsset != null
+                          ? null
+                          : preview.backgroundGradient,
+                      image: preset.previewAsset == null
+                          ? null
+                          : DecorationImage(
+                              image: AssetImage(preset.previewAsset!),
+                              fit: BoxFit.cover,
+                            ),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(

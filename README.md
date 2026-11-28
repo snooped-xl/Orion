@@ -214,6 +214,7 @@ replacement with a crop editor, and a reset to Orion Expressive. Built-in themes
 | Midnight | A deep, subdued palette |
 | Aurora | A colourful gradient palette |
 | Ember | A warmer palette |
+| Vice City | GTA VI-inspired neon sunset: pink haze, palm teal and clear glass |
 
 **Theme Studio** adds advanced editing, saving, import, and export for Orion and
 Synapse V3, Blue, X, and OG. Edit individual elements, colours, positions, window

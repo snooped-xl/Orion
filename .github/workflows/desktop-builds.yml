@@ -140,6 +140,7 @@ jobs:
         run: |
           version="${TAG#v}"
           sed -i '' "s/^version: .*/version: ${version}+${GITHUB_RUN_NUMBER}/" pubspec.yaml
+          sed -i '' "s/defaultCurrentVersion = '[^']*'/defaultCurrentVersion = '${version}'/" lib/services/auto_update_service.dart
       - name: Enable macOS desktop and restore dependencies
         if: inputs.reuse_macos_from == ''
         run: |
@@ -212,7 +213,7 @@ jobs:
           channel: stable
           cache: true
       - name: Set release version from tag
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         shell: pwsh
         env:
           TAG: ${{ inputs.release_tag || github.ref_name }}
@@ -220,6 +221,10 @@ jobs:
         run: |
           $version = $env:TAG.Substring(1)
           (Get-Content pubspec.yaml -Raw) -replace '(?m)^version: .*$', "version: $version+$env:BUILD_NUMBER" | Set-Content pubspec.yaml -NoNewline
+          # The updater reports its own build to GitHub. A stale constant makes
+          # a fresh install keep offering the version it is already running.
+          $updater = 'lib/services/auto_update_service.dart'
+          (Get-Content $updater -Raw) -replace "defaultCurrentVersion = '[^']+'", "defaultCurrentVersion = '$version'" | Set-Content $updater -NoNewline
       - name: Enable desktop and restore dependencies
         run: |
           flutter config --enable-windows-desktop
@@ -320,13 +325,14 @@ jobs:
         with:
           fetch-depth: 0
       - name: Set release version from tag
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         env:
           TAG: ${{ inputs.release_tag || github.ref_name }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           version="${TAG#v}"
           sed -i "s/^version: .*/version: ${version}+${BUILD_NUMBER}/" pubspec.yaml
+          sed -i "s/defaultCurrentVersion = '[^']*'/defaultCurrentVersion = '${version}'/" lib/services/auto_update_service.dart
       - name: Install native and packaging dependencies
         run: |
           sudo apt-get update

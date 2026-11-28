@@ -1,7 +1,7 @@
 name: orion
 description: A native Material 3 script workspace with a live script hub.
 publish_to: none
-version: 1.14.7+1
+version: 1.14.8+1
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
@@ -39,6 +39,7 @@ flutter:
     - assets/relapsegtk/
     - assets/editor/synapse-syntax-themes.json
     - assets/effects/
+    - assets/theme/vice-city/
     - assets/interface_logos/
     - assets/fonts/OFL-RobotoFlex.txt
     - assets/fonts/JetBrainsMono-OFL.txt

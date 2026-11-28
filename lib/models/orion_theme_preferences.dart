@@ -256,6 +256,26 @@ class OrionThemePreferences {
         surfaceTint: .2,
       ),
     ),
+    OrionThemePreset(
+      id: 'vice-city',
+      name: 'Vice City',
+      description: 'GTA VI-inspired neon sunset: pink haze, palm teal and clear glass.',
+      previewAsset: 'assets/theme/vice-city/poster.jpg',
+      preferences: OrionThemePreferences(
+        presetId: 'vice-city',
+        accent: const Color(0xFFF53EA8),
+        gradientEnabled: true,
+        gradientColors: const [
+          Color(0xFF3A0B33),
+          Color(0xFF7A1D5C),
+          Color(0xFF0B3B45),
+        ],
+        gradientAngle: 12,
+        surfaceTint: .24,
+        liquidGlassEnabled: true,
+        outlineStrength: .8,
+      ),
+    ),
   ]);
 
   OrionThemePreferences copyWith({
@@ -496,9 +516,13 @@ class OrionThemePreset {
     required this.name,
     required this.description,
     required this.preferences,
+    this.previewAsset,
   });
   final String id, name, description;
   final OrionThemePreferences preferences;
+
+  /// Optional bundled artwork shown on this preset's card in Theme Control.
+  final String? previewAsset;
 }
 
 @immutable

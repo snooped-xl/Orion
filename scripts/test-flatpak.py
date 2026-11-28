@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import select
 import socket
 import shutil
@@ -32,6 +33,19 @@ with tempfile.TemporaryDirectory(prefix="private-", dir=smoke_directory) as temp
     (installation / "runtime").symlink_to(runtime_tree, target_is_directory=True)
     env = os.environ | {"FLATPAK_USER_DIR": str(installation)}
     subprocess.run(["flatpak", "install", "--user", "--noninteractive", "--no-deps", str(image)], env=env, check=True)
+    # The in-app updater verifies a deployed Flatpak through this file and
+    # refuses to restart without it, so a bundle that omits it cannot update.
+    installed = Path(subprocess.check_output(
+        ["flatpak", "info", "--user", "--show-location", APP_ID], env=env, text=True).strip())
+    metadata = next((path for path in [installed / "files/orion/data/flutter_assets/version.json",
+        installed / "data/flutter_assets/version.json"] if path.is_file()), None)
+    if metadata is None:
+        raise RuntimeError(f"The bundle is missing its update version marker under {installed}")
+    expected = re.search(r"^version:\s*([^\s+]+)", (ROOT / "pubspec.yaml").read_text(),
+        re.MULTILINE).group(1)
+    deployed = str(json.loads(metadata.read_text()).get("version", "")).split("+")[0]
+    if deployed != expected:
+        raise RuntimeError(f"The bundle reports version {deployed!r}, expected {expected!r}")
     libraries = subprocess.check_output(["flatpak", "run", "--command=sh", APP_ID,
         "-c", "ldd /app/orion/orion"], env=env, text=True, stderr=subprocess.STDOUT)
     if "not found" in libraries:

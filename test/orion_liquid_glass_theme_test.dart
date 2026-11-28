@@ -51,8 +51,18 @@ void main() {
       );
       expect(glass.gradientEnabled, false);
       expect(OrionThemePreferences.builtInPresets[3].name, 'Glassy');
+      // Vice City reuses the glass look for its neon sunset, so it is the
+      // third shipped preset that turns glass on.
+      expect(
+        OrionThemePreferences.builtInPresets
+            .singleWhere((preset) => preset.id == 'vice-city')
+            .preferences
+            .liquidGlassEnabled,
+        true,
+      );
       for (final preset in OrionThemePreferences.builtInPresets.where(
-        (preset) => !{'liquid-glass', 'blue-glass'}.contains(preset.id),
+        (preset) =>
+            !{'liquid-glass', 'blue-glass', 'vice-city'}.contains(preset.id),
       )) {
         expect(preset.preferences.liquidGlassEnabled, false, reason: preset.id);
       }

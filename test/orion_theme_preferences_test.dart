@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -563,6 +564,25 @@ void main() {
       expect(colors.editorColor, Colors.black);
       expect(colors.accent, OrionThemePreferences.materialRainAccent);
       expect(colors.backgroundGradient, isNull);
+    },
+  );
+
+  test(
+    'Vice City ships its GTA VI-inspired artwork with the bundled preset',
+    () {
+      final vice = OrionThemePreferences.builtInPresets.singleWhere(
+        (preset) => preset.id == 'vice-city',
+      );
+      expect(vice.name, 'Vice City');
+      expect(vice.preferences.gradientEnabled, true);
+      expect(vice.preferences.gradientColors, hasLength(3));
+      expect(vice.previewAsset, isNotNull);
+      expect(File(vice.previewAsset!).existsSync(), isTrue, reason: vice.previewAsset);
+      expect(
+        File('pubspec.yaml').readAsStringSync(),
+        contains('assets/theme/vice-city/'),
+        reason: 'the preset artwork must ship with the asset bundle',
+      );
     },
   );
 }

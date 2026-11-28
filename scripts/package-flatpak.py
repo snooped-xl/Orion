@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
@@ -48,6 +50,15 @@ def main() -> None:
         RUNTIME, RUNTIME, RUNTIME_VERSION)
     files = build / "files"
     shutil.copytree(bundle, files / "orion", symlinks=False)
+    # The in-app updater reads the deployed build's version from here and
+    # refuses to restart when it cannot confirm the new deployment. Flutter
+    # does not emit this file, so the packaging step must.
+    match = re.search(r"^version:\s*(\S+)", (ROOT / "pubspec.yaml").read_text(), re.MULTILINE)
+    if not match:
+        raise RuntimeError("pubspec.yaml has no version, so the update marker cannot be written")
+    version_file = files / "orion/data/flutter_assets/version.json"
+    version_file.parent.mkdir(parents=True, exist_ok=True)
+    version_file.write_text(json.dumps({"version": match.group(1)}) + "\n")
     (files / "bin").mkdir()
     # A Windows checkout may contain CRLF. Linux shebangs require LF even when
     # the package is assembled through WSL from that checkout.
