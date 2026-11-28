@@ -49,6 +49,7 @@ void main() {
           'material-rain',
           'liquid-glass',
           'blue-glass',
+          'vice-city',
         ],
       );
       expect(OrionThemePreferences.builtInPresets[3].name, 'Glassy');

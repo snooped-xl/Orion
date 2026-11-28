@@ -34,6 +34,7 @@ void main() {
           'material-rain',
           'liquid-glass',
           'blue-glass',
+          'vice-city',
         ],
       );
       expect(glass.basePalette, 'liquid-glass');

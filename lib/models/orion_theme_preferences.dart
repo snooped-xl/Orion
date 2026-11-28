@@ -96,7 +96,7 @@ class OrionThemePreferences {
   static const originalAccent = Color(0xFFD5D5D5);
   static const materialRainAccent = Color(0xFF164A80);
   static const liquidGlassAccent = Color(0xFF62B0FF);
-  static const primaryPresetCount = 5;
+  static const primaryPresetCount = 6;
   static const liquidGlassPalette = {
     'background': Color(0xFF151719),
     'panel': Color(0xFF191C20),
@@ -206,6 +206,26 @@ class OrionThemePreferences {
       ),
     ),
     OrionThemePreset(
+      id: 'vice-city',
+      name: 'Vice City',
+      description: 'GTA VI-inspired neon sunset: pink haze, palm teal and clear glass.',
+      previewAsset: 'assets/theme/vice-city/poster.jpg',
+      preferences: OrionThemePreferences(
+        presetId: 'vice-city',
+        accent: const Color(0xFFF53EA8),
+        gradientEnabled: true,
+        gradientColors: const [
+          Color(0xFF3A0B33),
+          Color(0xFF7A1D5C),
+          Color(0xFF0B3B45),
+        ],
+        gradientAngle: 12,
+        surfaceTint: .24,
+        liquidGlassEnabled: true,
+        outlineStrength: .8,
+      ),
+    ),
+    OrionThemePreset(
       id: 'midnight',
       name: 'Midnight',
       description: 'Deep navy with a quiet blue horizon.',
@@ -254,26 +274,6 @@ class OrionThemePreferences {
         ],
         gradientAngle: 70,
         surfaceTint: .2,
-      ),
-    ),
-    OrionThemePreset(
-      id: 'vice-city',
-      name: 'Vice City',
-      description: 'GTA VI-inspired neon sunset: pink haze, palm teal and clear glass.',
-      previewAsset: 'assets/theme/vice-city/poster.jpg',
-      preferences: OrionThemePreferences(
-        presetId: 'vice-city',
-        accent: const Color(0xFFF53EA8),
-        gradientEnabled: true,
-        gradientColors: const [
-          Color(0xFF3A0B33),
-          Color(0xFF7A1D5C),
-          Color(0xFF0B3B45),
-        ],
-        gradientAngle: 12,
-        surfaceTint: .24,
-        liquidGlassEnabled: true,
-        outlineStrength: .8,
       ),
     ),
   ]);
