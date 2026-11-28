@@ -515,6 +515,7 @@ class _OrionAppState extends State<OrionApp> {
                         context,
                       ).backgroundGradient,
                       useAuthoredBackground: true,
+                      wallpaper: OrionColors.of(context).wallpaper,
                       // Keep the authored glass substrate fully painted. The
                       // desktop compositor applies window transparency; fading
                       // this layer as well made Glassy and Blue Glass much
@@ -770,6 +771,7 @@ class OrionStudioPreview extends StatelessWidget {
                       tint: colors.background,
                       authoredGradient: colors.backgroundGradient,
                       useAuthoredBackground: true,
+                      wallpaper: colors.wallpaper,
                     ),
                     child: OrionGlassSurface(
                       radius: 24,

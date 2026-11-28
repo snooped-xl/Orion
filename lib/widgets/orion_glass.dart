@@ -81,6 +81,8 @@ class _OrionGlassSceneState extends State<OrionGlassScene> {
                 (widget.backdrop as OrionGlassBackdrop).useAuthoredBackground &&
             (oldWidget.backdrop as OrionGlassBackdrop).backdropOpacity ==
                 (widget.backdrop as OrionGlassBackdrop).backdropOpacity &&
+            (oldWidget.backdrop as OrionGlassBackdrop).wallpaper ==
+                (widget.backdrop as OrionGlassBackdrop).wallpaper &&
             (oldWidget.backdrop as OrionGlassBackdrop).child ==
                 (widget.backdrop as OrionGlassBackdrop).child);
     if (!sameBackdrop ||
@@ -573,11 +575,16 @@ class OrionGlassBackdrop extends StatelessWidget {
     this.authoredGradient,
     this.useAuthoredBackground = false,
     this.backdropOpacity = 1,
+    this.wallpaper,
   });
   final Widget? child;
   final Color? tint;
   final LinearGradient? authoredGradient;
   final bool useAuthoredBackground;
+
+  /// Bundled artwork painted under the authored colour film. The film keeps a
+  /// translucent grade over it so labels and controls stay readable.
+  final String? wallpaper;
 
   /// Fades only the background paint, keeping foreground content crisp.
   final double backdropOpacity;
@@ -645,20 +652,45 @@ class OrionGlassBackdrop extends StatelessWidget {
     // the scene's already-painted backdrop. Split the requested total alpha
     // evenly across those two layers: 1 - (1 - layerOpacity)^2 = opacity.
     final layerOpacity = 1 - math.sqrt(1 - opacity);
+    final film = gradientFor(
+      tint,
+      authoredGradient: authoredGradient,
+      useAuthoredBackground: useAuthoredBackground,
+    );
+    final art = wallpaper;
+    // Grade the artwork with the theme's own gradient instead of covering it.
+    final gradedFilm = art == null
+        ? film
+        : LinearGradient(
+            begin: film.begin,
+            end: film.end,
+            stops: film.stops,
+            colors: [
+              for (final color in film.colors)
+                color.withValues(alpha: .72),
+            ],
+          );
     return Stack(
       fit: StackFit.passthrough,
       children: [
+        if (art != null)
+          Positioned.fill(
+            child: Opacity(
+              opacity: layerOpacity,
+              child: Image.asset(
+                art,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
         Positioned.fill(
           child: Opacity(
             opacity: layerOpacity,
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: gradientFor(
-                  tint,
-                  authoredGradient: authoredGradient,
-                  useAuthoredBackground: useAuthoredBackground,
-                ),
-              ),
+              decoration: BoxDecoration(gradient: gradedFilm),
             ),
           ),
         ),

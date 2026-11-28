@@ -844,4 +844,47 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('theme artwork paints under a graded colour film', (tester) async {
+    const wallpaper = 'assets/theme/vice-city/wallpaper.jpg';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: OrionGlassBackdrop(
+          wallpaper: wallpaper,
+          tint: Color(0xff11151b),
+          authoredGradient: LinearGradient(
+            colors: [Color(0xff3a0b33), Color(0xff7a1d5c), Color(0xff0b3b45)],
+          ),
+          useAuthoredBackground: true,
+        ),
+      ),
+    );
+    final image = tester.widget<Image>(find.byType(Image));
+    expect((image.image as AssetImage).assetName, wallpaper);
+    expect(image.fit, BoxFit.cover);
+    LinearGradient film() => tester
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((box) => (box.decoration as BoxDecoration).gradient)
+        .whereType<LinearGradient>()
+        .first;
+    expect(
+      film().colors.every((color) => color.a < 1 && color.a > .5),
+      isTrue,
+      reason: 'the artwork must stay visible behind the colour grade',
+    );
+    // Without artwork the authored film keeps its opaque colours.
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: OrionGlassBackdrop(
+          tint: Color(0xff11151b),
+          authoredGradient: LinearGradient(
+            colors: [Color(0xff3a0b33), Color(0xff7a1d5c)],
+          ),
+          useAuthoredBackground: true,
+        ),
+      ),
+    );
+    expect(find.byType(Image), findsNothing);
+    expect(film().colors.every((color) => color.a == 1), isTrue);
+  });
 }

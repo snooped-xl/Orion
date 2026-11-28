@@ -22,6 +22,9 @@ class OrionColors extends ThemeExtension<OrionColors> {
   final bool transparentSurfaces;
   final bool glassEnabled;
   final Set<String> opaqueSurfaceRoles;
+
+  /// Bundled artwork painted behind the workspace, when the theme ships one.
+  final String? wallpaper;
   const OrionColors({
     required this.background,
     required this.panel,
@@ -39,6 +42,7 @@ class OrionColors extends ThemeExtension<OrionColors> {
     this.transparentSurfaces = false,
     this.glassEnabled = false,
     this.opaqueSurfaceRoles = const {},
+    this.wallpaper,
   }) : editorColor = editorColor ?? panel;
   static OrionColors of(BuildContext context) =>
       Theme.of(context).extension<OrionColors>()!;
@@ -102,6 +106,7 @@ class OrionColors extends ThemeExtension<OrionColors> {
     bool? transparentSurfaces,
     bool? glassEnabled,
     Set<String>? opaqueSurfaceRoles,
+    String? wallpaper,
   }) => OrionColors(
     background: background ?? this.background,
     panel: panel ?? this.panel,
@@ -119,6 +124,7 @@ class OrionColors extends ThemeExtension<OrionColors> {
     transparentSurfaces: transparentSurfaces ?? this.transparentSurfaces,
     glassEnabled: glassEnabled ?? this.glassEnabled,
     opaqueSurfaceRoles: opaqueSurfaceRoles ?? this.opaqueSurfaceRoles,
+    wallpaper: wallpaper ?? this.wallpaper,
   );
   @override
   OrionColors lerp(OrionColors? other, double t) => other == null
@@ -149,6 +155,7 @@ class OrionColors extends ThemeExtension<OrionColors> {
           opaqueSurfaceRoles: t < .5
               ? opaqueSurfaceRoles
               : other.opaqueSurfaceRoles,
+          wallpaper: t < .5 ? wallpaper : other.wallpaper,
         );
 }
 
@@ -302,6 +309,7 @@ ThemeData orionTheme(
           prefs.basePalette == 'original-orion' || prefs.liquidGlassEnabled,
       glassEnabled: prefs.liquidGlassEnabled,
       opaqueSurfaceRoles: Set.unmodifiable(prefs.overrides.keys),
+      wallpaper: prefs.wallpaperAsset,
     );
   }
   accent = colors.accent;

@@ -19,6 +19,7 @@ class OrionThemePreferences {
     double surfaceTint = 0,
     double outlineStrength = 1,
     Map<String, Color> overrides = const {},
+    String? wallpaperAsset,
   }) {
     final colors = gradientColors.length >= 2
         ? gradientColors.take(4).map(_opaque).toList()
@@ -62,6 +63,7 @@ class OrionThemePreferences {
         for (final role in colorRoles)
           if (overrides.containsKey(role)) role: _opaque(overrides[role]!),
       }),
+      wallpaperAsset: _assetPath(wallpaperAsset),
     );
   }
 
@@ -80,6 +82,7 @@ class OrionThemePreferences {
     required this.surfaceTint,
     required this.outlineStrength,
     required this.overrides,
+    required this.wallpaperAsset,
   });
 
   final String presetId, basePalette;
@@ -91,6 +94,9 @@ class OrionThemePreferences {
   final List<double>? gradientStops;
   final double gradientAngle, surfaceTint, outlineStrength;
   final Map<String, Color> overrides;
+
+  /// Bundled artwork painted behind the workspace by this theme, if any.
+  final String? wallpaperAsset;
 
   static const defaultGradientColors = [Color(0xFF11151B), Color(0xFF181E27)];
   static const originalAccent = Color(0xFFD5D5D5);
@@ -223,6 +229,7 @@ class OrionThemePreferences {
         surfaceTint: .24,
         liquidGlassEnabled: true,
         outlineStrength: .8,
+        wallpaperAsset: 'assets/theme/vice-city/wallpaper.jpg',
       ),
     ),
     OrionThemePreset(
@@ -294,6 +301,7 @@ class OrionThemePreferences {
     double? surfaceTint,
     double? outlineStrength,
     Map<String, Color>? overrides,
+    String? wallpaperAsset,
   }) => OrionThemePreferences(
     presetId: presetId ?? this.presetId,
     basePalette: basePalette ?? this.basePalette,
@@ -311,6 +319,7 @@ class OrionThemePreferences {
     surfaceTint: surfaceTint ?? this.surfaceTint,
     outlineStrength: outlineStrength ?? this.outlineStrength,
     overrides: overrides ?? this.overrides,
+    wallpaperAsset: wallpaperAsset ?? this.wallpaperAsset,
   );
 
   Map<String, Object?> toJson() => {
@@ -331,6 +340,7 @@ class OrionThemePreferences {
     'overrides': overrides.map(
       (role, color) => MapEntry(role, color.toARGB32()),
     ),
+    if (wallpaperAsset != null) 'wallpaperAsset': wallpaperAsset,
   };
 
   static OrionThemePreferences fromJson(Object? value) {
@@ -394,6 +404,9 @@ class OrionThemePreferences {
       surfaceTint: _number(value['surfaceTint'], 0),
       outlineStrength: _number(value['outlineStrength'], 1),
       overrides: overrides,
+      wallpaperAsset: value['wallpaperAsset'] is String
+          ? value['wallpaperAsset'] as String
+          : null,
     );
     // Refresh only exact shipped Glass looks. Every custom, Easy, light-mode,
     // opacity or color edit stays intact, including saved/imported themes.
@@ -465,6 +478,7 @@ class OrionThemePreferences {
       gradientAngle == other.gradientAngle &&
       surfaceTint == other.surfaceTint &&
       outlineStrength == other.outlineStrength &&
+      wallpaperAsset == other.wallpaperAsset &&
       mapEquals(overrides, other.overrides);
 
   @override
@@ -483,9 +497,24 @@ class OrionThemePreferences {
     surfaceTint,
     outlineStrength,
     Object.hashAll(colorRoles.map((role) => overrides[role])),
+    wallpaperAsset,
   );
 
   static Color _opaque(Color color) => color.withValues(alpha: 1);
+
+  /// Only bundled asset paths are accepted: a stored theme must not be able to
+  /// point the backdrop at arbitrary files on disk.
+  static String? _assetPath(String? value) {
+    final path = value?.trim();
+    if (path == null ||
+        !path.startsWith('assets/') ||
+        path.length > 160 ||
+        !RegExp(r'^assets/[A-Za-z0-9_./-]+\.(png|jpg|jpeg|webp)$')
+            .hasMatch(path)) {
+      return null;
+    }
+    return path;
+  }
   static double _number(Object? value, double fallback) =>
       value is num ? value.toDouble() : fallback;
   static double _bounded(

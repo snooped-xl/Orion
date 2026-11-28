@@ -583,6 +583,27 @@ void main() {
         contains('assets/theme/vice-city/'),
         reason: 'the preset artwork must ship with the asset bundle',
       );
+      final wallpaper = vice.preferences.wallpaperAsset;
+      expect(wallpaper, isNotNull);
+      expect(File(wallpaper!).existsSync(), isTrue, reason: wallpaper);
+      expect(
+        orionTheme(
+          Brightness.dark,
+          vice.preferences.accent,
+          preferences: vice.preferences,
+        ).extension<OrionColors>()!.wallpaper,
+        wallpaper,
+        reason: 'the theme must hand its artwork to the workspace backdrop',
+      );
+      expect(
+        OrionThemePreferences.fromJson(vice.preferences.toJson()),
+        vice.preferences,
+      );
+      expect(
+        OrionThemePreferences(wallpaperAsset: '/etc/passwd').wallpaperAsset,
+        isNull,
+        reason: 'only bundled assets may be painted behind the workspace',
+      );
     },
   );
 }
