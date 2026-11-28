@@ -518,12 +518,22 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Examples'));
       await tester.pumpAndSettle();
-      expect(find.text('exact.lua'), findsOneWidget);
-      await tester.tap(find.text('exact.lua'));
-      await tester.pump(const Duration(milliseconds: 100));
+      final row = find.text('exact.lua');
+      expect(row, findsOneWidget);
+      // A double tap loads the file. Both taps and the wait run on the real
+      // event loop: the gesture window and the disk read are then timed by the
+      // same clock as the code under test, so a slow CI runner cannot miss
+      // either one. Waiting for the document instead of a fixed delay keeps
+      // the assertion honest about what actually happened.
       await tester.runAsync(() async {
-        await tester.tap(find.text('exact.lua'));
+        await tester.tap(row);
         await Future<void>.delayed(const Duration(milliseconds: 40));
+        await tester.tap(row);
+        final deadline = DateTime.now().add(const Duration(seconds: 10));
+        while (c.activeDocument.name != 'exact.lua' &&
+            DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
       });
       await tester.pumpAndSettle();
       expect(c.activeDocument.name, 'exact.lua');
